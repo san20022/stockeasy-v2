@@ -1,14 +1,21 @@
-
 const mongoose = require("mongoose");
-require("dotenv").config();
 
 const connectDB = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        const mongoURI = process.env.MONGODB_URI;
+
+        if (!mongoURI) {
+            throw new Error("MONGODB_URI is not defined in environment variables");
+        }
+
+        await mongoose.connect(mongoURI);
+
         console.log("MongoDB Atlas connected successfully");
+
+        return mongoose.connection;
     } catch (error) {
         console.error("MongoDB connection failed:", error.message);
-        process.exit(1);
+        throw error;
     }
 };
 

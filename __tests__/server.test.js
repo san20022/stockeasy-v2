@@ -10,29 +10,46 @@ describe("StockEasy API Tests", () => {
         expect(response.text).toBe("Welcome to StockEasy Inventory API");
     });
 
-    test("Products should require authentication", async () => {
-        const response = await request(app).get("/api/products");
+    const protectedRoutes = [
+        // Products
+        ["GET", "/api/products"],
+        ["POST", "/api/products"],
+        ["GET", "/api/products/invalid-id"],
+        ["PUT", "/api/products/invalid-id"],
+        ["DELETE", "/api/products/invalid-id"],
 
-        expect(response.statusCode).toBe(401);
-    });
+        // Suppliers
+        ["GET", "/api/suppliers"],
+        ["POST", "/api/suppliers"],
+        ["GET", "/api/suppliers/invalid-id"],
+        ["PUT", "/api/suppliers/invalid-id"],
+        ["DELETE", "/api/suppliers/invalid-id"],
 
-    test("Suppliers should require authentication", async () => {
-        const response = await request(app).get("/api/suppliers");
+        // Categories
+        ["GET", "/api/categories"],
+        ["POST", "/api/categories"],
+        ["GET", "/api/categories/invalid-id"],
+        ["PUT", "/api/categories/invalid-id"],
+        ["DELETE", "/api/categories/invalid-id"],
 
-        expect(response.statusCode).toBe(401);
-    });
+        // Inventory Transactions
+        ["GET", "/api/inventory-transactions"],
+        ["POST", "/api/inventory-transactions"],
+        ["GET", "/api/inventory-transactions/invalid-id"],
+        ["PUT", "/api/inventory-transactions/invalid-id"],
+        ["DELETE", "/api/inventory-transactions/invalid-id"],
+    ];
 
-    test("Categories should require authentication", async () => {
-        const response = await request(app).get("/api/categories");
+    test.each(protectedRoutes)(
+        "%s %s should require authentication",
+        async (method, path) => {
+            const response = await request(app)
+            [method.toLowerCase()](path)
+                .send(["POST", "PUT"].includes(method) ? {} : undefined);
 
-        expect(response.statusCode).toBe(401);
-    });
-
-    test("Inventory transactions should require authentication", async () => {
-        const response = await request(app).get("/api/inventory-transactions");
-
-        expect(response.statusCode).toBe(401);
-    });
+            expect(response.statusCode).toBe(401);
+        }
+    );
 
     test("Google authentication failure route should return 401", async () => {
         const response = await request(app).get("/auth/failed");
